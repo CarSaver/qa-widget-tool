@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Tool</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f9;
+        color: #333;
+      }
+
+      header {
+        background-color: #007bff;
+        color: white;
+        padding: 10px 20px;
+        text-align: center;
+      }
+
+      nav {
+        display: flex;
+        justify-content: center;
+        background-color: #0056b3;
+        padding: 10px 0;
+      }
+
+      nav a {
+        color: white;
+        text-decoration: none;
+        margin: 0 15px;
+      }
+
+      nav a:hover {
+        text-decoration: underline;
+      }
+
+      footer {
+        background-color: #007bff;
+        color: white;
+        text-align: center;
+        padding: 10px 0;
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+      }
+
+      .container {
+        padding: 20px;
+        max-width: 1150px;
+        margin: auto auto 60px auto;
+      }
+
+      .vehicle-card {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 8px;
+        background-color: #fff;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        width: 350px;
+        text-align: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .vehicle-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      .vehicle-card img {
+        width: 100%;
+        border-radius: 10px;
+        margin-bottom: 10px;
+      }
+
+      .vehicle-info {
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 10px;
+      }
+
+      .vehicle-title {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      #details {
+        display: none;
+        text-align: center;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px auto;
+        max-width: 600px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      #details img {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+
+      #details h1 {
+        font-size: 24px;
+        margin-bottom: 10px;
+      }
+
+      #details p {
+        font-size: 16px;
+        color: #555;
+        margin-bottom: 20px;
+      }
+
+      #details a, .btn {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        transition: background-color 0.2s;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      #details a:hover, .btn:hover {
+        background-color: #0056b3;
+      }
+
+      a {
+        color: #007bff;
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* New styles for QA input form */
+      .qa-form {
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px auto;
+        max-width: 800px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+
+      .form-group input, .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+      }
+
+      .form-group textarea {
+        height: 100px;
+        resize: vertical;
+      }
+
+      .form-row {
+        display: flex;
+        gap: 15px;
+      }
+
+      .form-row .form-group {
+        flex: 1;
+      }
+
+      .copy-url-btn {
+        background-color: #28a745;
+      }
+
+      .copy-url-btn:hover {
+        background-color: #218838;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .vin-tag {
+        display: inline-block;
+        background-color: #e9ecef;
+        padding: 5px 10px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .vin-tag:hover {
+        background-color: #dee2e6;
+      }
+
+      .vin-tag .remove {
+        margin-left: 8px;
+        color: #dc3545;
+        font-weight: bold;
+      }
+
+      #vin-tags-container {
+        margin-top: 10px;
+      }
+
+      .results-section {
+        margin-top: 30px;
+      }
+
+      #generated-url {
+        padding: 10px;
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-family: monospace;
+        overflow-x: auto;
+        margin-bottom: 15px;
+      }
+
+      #listings {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    </style>
+</head>
+<body onload="applyParameters()">
+  <header>
+    <h1>QA Tool</h1>
+  </header>
+
+  <nav>
+    <a href="?">Home</a>
+    <a href="#" id="view-listings-link">Listings</a>
+  </nav>
+
+  <div class="container">
+    <div class="qa-form">
+      <h2>QA Parameters</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="provider">Provider:</label>
+          <input type="text" id="provider" placeholder="Enter provider name" value="nissan">
+        </div>
+        <div class="form-group">
+          <label for="dealerId">Dealer ID:</label>
+          <input type="text" id="dealerId" placeholder="Enter dealer ID" value="2788">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="campaignId">Campaign ID:</label>
+        <input type="text" id="campaignId" placeholder="Enter campaign ID" value="89344995-3a83-4ddf-98d6-j382kd92k3lf">
+      </div>
+      <div class="form-group">
+        <label for="vinInput">VINs (one per line):</label>
+        <textarea id="vinInput" placeholder="Enter VINs, one per line"></textarea>
+        <button id="add-vins" class="btn">Add VINs</button>
+        <div id="vin-tags-container"></div>
+      </div>
+      <div class="btn-group">
+        <button id="apply-params" class="btn">Apply Parameters</button>
+        <button id="generate-url" class="btn">Generate Shareable URL</button>
+        <button id="copy-url" class="btn copy-url-btn">Copy URL</button>
+      </div>
+
+      <div id="generated-url" style="display: none;"></div>
+    </div>
+
+    <div class="results-section">
+      <h2>Results</h2>
+      <div id="listings"></div>
+
+      <div id="details">
+        <h1>Vehicle Details</h1>
+        <p id="vehicle-details" class="vehicle-info"></p>
+        <cs-buy-widget-v3 id="details-buy-widget" data-qa="cs-buy-widget-3" dealer-id="20285" details dev>
+            View Deal
+        </cs-buy-widget-v3>
+        <a href="#" id="back-to-listings">Back to Listings</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 QA Tool. All rights reserved.</p>
+  </footer>
+
+  <!-- Script for the QA tool -->
+  <script>
+    // Example vehicle data for demonstration
+    const vehicleData = {
+      '5FPYK3F62SB009353': {
+        image: 'https://content.homenetiol.com/66011fa3797f45919664006401c4e7c3.jpg',
+        details: 'Honda Ridgeline - VIN 5FPYK3F62SB009353'
+      },
+      '5FPYK3F55SB014389': {
+        image: 'https://content.homenetiol.com/898321e33e574719b8968b1497cfe572.jpg',
+        details: 'Honda Ridgeline - VIN 5FPYK3F55SB014389'
+      },
+      '5XYRK4LF1MG036076': {
+        image: 'https://content.homenetiol.com/61de80b784864e2ea3445441924034ad.jpg',
+        details: 'Kia Sorento - VIN 5XYRK4LF1MG036076'
+      },
+      '1FMCU0GD9HUC71567': {
+        image: 'https://content.homenetiol.com/b0b946324384471d9c62758b019a3272.jpg',
+        details: 'Ford Escape - VIN 1FMCU0GD9HUC71567'
+      }
+    };
+
+    // Store the current VINs
+    let currentVins = ["1V2NR2CA5JC550918","5FPYK3F62SB009353","3GNAXHEG3RL204531","5TFJC5DB3RX062906"];
+
+    // DOM elements
+    const providerInput = document.getElementById('provider');
+    const dealerIdInput = document.getElementById('dealerId');
+    const campaignIdInput = document.getElementById('campaignId');
+    const vinInput = document.getElementById('vinInput');
+    const addVinsBtn = document.getElementById('add-vins');
+    const vinTagsContainer = document.getElementById('vin-tags-container');
+    const applyParamsBtn = document.getElementById('apply-params');
+    const generateUrlBtn = document.getElementById('generate-url');
+    const copyUrlBtn = document.getElementById('copy-url');
+    const generatedUrlDisplay = document.getElementById('generated-url');
+    const listingsContainer = document.getElementById('listings');
+    const detailsContainer = document.getElementById('details');
+    const viewListingsLink = document.getElementById('view-listings-link');
+    const backToListingsLink = document.getElementById('back-to-listings');
+
+    // Initialize on DOM content loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      // Parse URL parameters and set form values
+      parseUrlParams();
+      
+      // Add event listeners
+      addVinsBtn.addEventListener('click', addVinsFromTextarea);
+      applyParamsBtn.addEventListener('click', applyParameters);
+      generateUrlBtn.addEventListener('click', generateShareableUrl);
+      copyUrlBtn.addEventListener('click', copyUrlToClipboard);
+      viewListingsLink.addEventListener('click', showListings);
+      backToListingsLink.addEventListener('click', showListings);
+      
+      // If URL has parameters, apply them immediately
+      if (hasUrlParams()) {
+        applyParameters();
+      }
+    });
+
+    // Parse URL parameters and populate form fields
+    function parseUrlParams() {
+      const urlParams = new URLSearchParams(window.location.search);
+      
+      // Set form values from URL parameters
+      if (urlParams.has('provider')) {
+        providerInput.value = urlParams.get('provider');
+      }
+      
+      if (urlParams.has('dealerId')) {
+        dealerIdInput.value = urlParams.get('dealerId');
+      }
+      
+      if (urlParams.has('campaignId')) {
+        campaignIdInput.value = urlParams.get('campaignId');
+      }
+      
+      // Get VINs from URL
+      if (urlParams.has('vins')) {
+        const vins = urlParams.get('vins').split(',');
+        currentVins = vins;
+        updateVinTags();
+      }
+      
+      // Check if we need to show a specific VIN detail
+      if (urlParams.has('detailVin')) {
+        showVehicleDetails(urlParams.get('detailVin'));
+      }
+    }
+
+    // Check if URL has any QA tool parameters
+    function hasUrlParams() {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.has('provider') || 
+             urlParams.has('dealerId') || 
+             urlParams.has('campaignId') || 
+             urlParams.has('vins');
+    }
+
+    // Add VINs from textarea to the current VINs list
+    function addVinsFromTextarea() {
+      const vinsText = vinInput.value.trim();
+      if (!vinsText) return;
+      
+      // Split by new line and filter out empty lines
+      const newVins = vinsText.split('\n')
+        .map(vin => vin.trim())
+        .filter(vin => vin.length > 0);
+      
+      // Add new VINs to current list (avoid duplicates)
+      newVins.forEach(vin => {
+        if (!currentVins.includes(vin)) {
+          currentVins.push(vin);
+        }
+      });
+      
+      // Update the UI
+      updateVinTags();
+      vinInput.value = '';
+    }
+
+    // Update the VIN tags display
+    function updateVinTags() {
+      vinTagsContainer.innerHTML = '';
+      
+      currentVins.forEach(vin => {
+        const tag = document.createElement('span');
+        tag.className = 'vin-tag';
+        tag.innerHTML = `${vin} <span class="remove">×</span>`;
+        
+        tag.querySelector('.remove').addEventListener('click', function(e) {
+          e.stopPropagation();
+          removeVin(vin);
+        });
+        
+        vinTagsContainer.appendChild(tag);
+      });
+    }
+
+    // Remove a VIN from the current list
+    function removeVin(vin) {
+      currentVins = currentVins.filter(v => v !== vin);
+      updateVinTags();
+    }
+
+    // Apply the current parameters to generate widgets
+    function applyParameters() {
+      const provider = providerInput.value.trim();
+      const dealerId = dealerIdInput.value.trim();
+      const campaignId = campaignIdInput.value.trim();
+      
+      // Validate parameters
+      if (!dealerId) {
+        alert('Please enter a Dealer ID');
+        return;
+      }
+      
+      if (!campaignId) {
+        alert('Please enter a Campaign ID');
+        return;
+      }
+      
+      if (currentVins.length === 0) {
+        alert('Please add at least one VIN');
+        return;
+      }
+      
+      // Generate listings with widgets
+      generateListings(provider, dealerId, campaignId, currentVins);
+      
+      // Show listings view
+      showListings();
+    }
+
+    // Generate vehicle listings with widgets
+    function generateListings(provider, dealerId, campaignId, vins) {
+      // Clear previous listings
+      listingsContainer.innerHTML = '';
+      
+      // Create a card for each VIN
+      vins.forEach(vin => {
+        const card = document.createElement('div');
+        card.className = 'vehicle-card';
+        
+        // Create title with link to details
+        const title = document.createElement('div');
+        title.className = 'vehicle-title';
+        const titleLink = document.createElement('a');
+        titleLink.href = '#';
+        titleLink.textContent = `VIN ${vin}`;
+        titleLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          showVehicleDetails(vin);
+        });
+        title.appendChild(titleLink);
+        
+        // Create widget element
+        const widget = document.createElement('cs-buy-widget-v3');
+        widget.setAttribute('data-qa', 'cs-buy-widget-3');
+        widget.setAttribute('dealer-id', dealerId);
+        widget.setAttribute('vin', vin);
+        widget.setAttribute('campaign-id', campaignId);
+        widget.setAttribute('dev', '');
+        
+        // Add provider attribute if provided
+        if (provider) {
+          widget.setAttribute('provider', provider);
+        }
+        
+        widget.textContent = 'View Deal';
+        
+        // Add elements to card
+        card.appendChild(title);
+        card.appendChild(widget);
+        
+        // Add card to listings
+        listingsContainer.appendChild(card);
+      });
+    }
+
+    // Show vehicle details view
+    function showVehicleDetails(vin) {
+      // Hide listings, show details
+      listingsContainer.style.display = 'none';
+      detailsContainer.style.display = 'block';
+      
+      // Update details content
+      const vehicleDetails = document.getElementById('vehicle-details');
+      vehicleDetails.textContent = `VIN: ${vin}`;
+      
+      // Update widget attributes
+      const detailsWidget = document.getElementById('details-buy-widget');
+      detailsWidget.setAttribute('vin', vin);
+      detailsWidget.setAttribute('dealer-id', dealerIdInput.value.trim());
+      detailsWidget.setAttribute('campaign-id', campaignIdInput.value.trim());
+      
+      // Add provider attribute if provided
+      const provider = providerInput.value.trim();
+      if (provider) {
+        detailsWidget.setAttribute('provider', provider);
+      } else {
+        detailsWidget.removeAttribute('provider');
+      }
+      
+      // Update URL with detail VIN parameter without refreshing page
+      const url = new URL(window.location);
+      url.searchParams.set('detailVin', vin);
+      window.history.pushState({}, '', url);
+    }
+
+    // Show listings view
+    function showListings(e) {
+      if (e) e.preventDefault();
+      
+      // Hide details, show listings
+      detailsContainer.style.display = 'none';
+      listingsContainer.style.display = 'flex';
+      
+      // Update URL by removing detailVin parameter without refreshing page
+      const url = new URL(window.location);
+      url.searchParams.delete('detailVin');
+      window.history.pushState({}, '', url);
+    }
+
+    // Generate shareable URL with current parameters
+    function generateShareableUrl() {
+      const provider = providerInput.value.trim();
+      const dealerId = dealerIdInput.value.trim();
+      const campaignId = campaignIdInput.value.trim();
+      
+      // Create URL with parameters
+      const url = new URL(window.location.origin + window.location.pathname);
+      
+      if (provider) {
+        url.searchParams.set('provider', provider);
+      }
+      
+      if (dealerId) {
+        url.searchParams.set('dealerId', dealerId);
+      }
+      
+      if (campaignId) {
+        url.searchParams.set('campaignId', campaignId);
+      }
+      
+      if (currentVins.length > 0) {
+        url.searchParams.set('vins', currentVins.join(','));
+      }
+      
+      // Display the generated URL
+      generatedUrlDisplay.textContent = url.toString();
+      generatedUrlDisplay.style.display = 'block';
+    }
+
+    // Copy the generated URL to clipboard
+    function copyUrlToClipboard() {
+      if (!generatedUrlDisplay.textContent) {
+        generateShareableUrl();
+      }
+      
+      navigator.clipboard.writeText(generatedUrlDisplay.textContent)
+        .then(() => {
+          const originalText = copyUrlBtn.textContent;
+          copyUrlBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyUrlBtn.textContent = originalText;
+          }, 2000);
+        })
+        .catch(err => {
+          console.error('Failed to copy URL: ', err);
+          alert('Failed to copy URL. Please copy it manually.');
+        });
+    }
+  </script>
+  
+  <!--  Staging script -->
+  <script type='text/javascript'
+          src="https://crsv-widgets-dev.s3.amazonaws.com/v3/dealer-cta-plugin/cs-buy-widget-v3.min.js"></script>
+</body>
+</html>
